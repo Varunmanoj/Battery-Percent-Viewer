@@ -22,6 +22,7 @@ private enum LowBatteryThreshold {
 private final class Monitor: ObservableObject {
     @Published private(set) var reading = Reading.current()
     @Published var settingsOpen = false
+    private(set) var focusPercentageSize = false
     private let synth = AVSpeechSynthesizer()
     private var polling: AnyCancellable?
 
@@ -29,6 +30,11 @@ private final class Monitor: ObservableObject {
         polling = Timer.publish(every: 5, on: .main, in: .common).autoconnect().sink { [weak self] _ in
             self?.refresh(automatic: true)
         }
+    }
+
+    func openSettings(focusPercentageSize: Bool = false) {
+        self.focusPercentageSize = focusPercentageSize
+        settingsOpen = true
     }
 
     func refresh(automatic: Bool = false) {
@@ -64,6 +70,21 @@ private final class Monitor: ObservableObject {
 }
 
 private struct SettingsView: View {
+    private enum Pane: String, CaseIterable {
+        case display = "Display", speech = "Speech", announcements = "Announcements"
+        case background = "Background", about = "About"
+
+        var icon: String {
+            switch self {
+            case .display: return "textformat.size"
+            case .speech: return "speaker.wave.2"
+            case .announcements: return "bell"
+            case .background: return "battery.100percent"
+            case .about: return "info.circle"
+            }
+        }
+    }
+
     @ObservedObject var monitor: Monitor
     @ObservedObject var delegate: Delegate
     @AppStorage("percentageFontSize") private var size = PercentageSize.initial
@@ -73,11 +94,48 @@ private struct SettingsView: View {
     @AppStorage("announceLow") private var low = false
     @AppStorage(LowBatteryThreshold.key) private var lowThreshold = LowBatteryThreshold.defaultValue
     @State private var voices: [AVSpeechSynthesisVoice] = []
+    @State private var pane: Pane? = .display
     @FocusState private var sizeFocused: Bool
+    @FocusState private var sidebarFocused: Bool
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Settings").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader).padding(24)
-            Form {
+            Text("Settings").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 24).padding(.vertical, 16)
+            Divider()
+            HStack(spacing: 0) {
+                List(Pane.allCases, id: \.self, selection: $pane) { item in
+                    Label(item.rawValue, systemImage: item.icon).tag(item)
+                }
+                .listStyle(.sidebar)
+                .accessibilityLabel("Settings sections")
+                .focused($sidebarFocused)
+                .frame(width: 176)
+                Divider()
+                Form { detail }
+                    .formStyle(.grouped)
+                    .id(pane ?? .display)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            Divider()
+            HStack { Spacer(); Button("Done") { monitor.settingsOpen = false }.keyboardShortcut(.defaultAction) }
+                .padding(16)
+        }
+        .frame(minWidth: 560, idealWidth: 660, minHeight: 350, idealHeight: 405)
+        .defaultFocus($sidebarFocused, !monitor.focusPercentageSize)
+        .defaultFocus($sizeFocused, monitor.focusPercentageSize)
+        .onExitCommand { monitor.settingsOpen = false }
+        .onAppear {
+            voices = AVSpeechSynthesisVoice.speechVoices().sorted {
+                $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+            }
+            if !voice.isEmpty && !voices.contains(where: { $0.identifier == voice }) { voice = "" }
+        }
+    }
+
+    @ViewBuilder private var detail: some View {
+        switch pane ?? .display {
+            case .display:
                 Section("Display") {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
@@ -96,6 +154,7 @@ private struct SettingsView: View {
                         ForEach(["System", "Light", "Dark"], id: \.self) { Text($0).tag($0) }
                     }
                 }
+            case .speech:
                 Section("Speech") {
                     Picker("Speech voice", selection: $voice) {
                         Text("System default").tag("")
@@ -105,6 +164,7 @@ private struct SettingsView: View {
                     }
                     Button("Preview voice") { monitor.announce() }
                 }
+            case .announcements:
                 Section("Automatic announcements") {
                     Toggle("When power is connected or disconnected", isOn: $power)
                     Toggle("Announce low battery", isOn: $low)
@@ -123,25 +183,16 @@ private struct SettingsView: View {
                         .disabled(!low)
                     }
                 }
+            case .background:
                 Section("Background") {
                     Toggle("Keep running when the window closes", isOn: $delegate.runInBackground)
                     Text("Use the Battery % Viewer menu bar icon to reopen or quit.")
                 }
+            case .about:
                 Section("About") {
                     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
                     Text(verbatim: "Battery % Viewer, version " + version)
                 }
-            }.formStyle(.grouped)
-            HStack { Spacer(); Button("Done") { monitor.settingsOpen = false }.keyboardShortcut(.defaultAction) }.padding(16)
-        }
-        .frame(minWidth: 460, idealWidth: 490, minHeight: 500)
-        .defaultFocus($sizeFocused, true)
-        .onExitCommand { monitor.settingsOpen = false }
-        .onAppear {
-            voices = AVSpeechSynthesisVoice.speechVoices().sorted {
-                $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
-            }
-            if !voice.isEmpty && !voices.contains(where: { $0.identifier == voice }) { voice = "" }
         }
     }
 }
@@ -189,12 +240,12 @@ private struct Dashboard: View {
                 Button { monitor.announce() } label: { Label("Speak battery", systemImage: "speaker.wave.2") }
                     .buttonStyle(.borderedProminent).focused($focus, equals: .speak)
                 Spacer()
-                Button { monitor.settingsOpen = true } label: { Label("Settings", systemImage: "gearshape") }
+                Button { monitor.openSettings() } label: { Label("Settings", systemImage: "gearshape") }
                     .focused($focus, equals: .settings)
             }.controlSize(.large)
         }
         .padding(20).frame(minWidth: 360, minHeight: 360)
-        .preferredColorScheme(appearance == "Dark" ? .dark : appearance == "Light" ? .light : nil)
+        .onChange(of: appearance) { delegate.applyAppearance($0) }
         .onAppear {
             delegate.monitor = monitor
             delegate.openViewerWindow = { [openWindow] in openWindow(id: "battery") }
@@ -202,7 +253,6 @@ private struct Dashboard: View {
         }
         .sheet(isPresented: $monitor.settingsOpen, onDismiss: { focus = .settings }) {
             SettingsView(monitor: monitor, delegate: delegate)
-                .preferredColorScheme(appearance == "Dark" ? .dark : appearance == "Light" ? .light : nil)
         }
     }
 }
@@ -219,7 +269,17 @@ private final class Delegate: NSObject, NSApplicationDelegate, ObservableObject 
     private var statusItem: NSStatusItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        applyAppearance(UserDefaults.standard.string(forKey: "appearance") ?? "System")
         updateStatusItem()
+    }
+
+    func applyAppearance(_ appearance: String) {
+        // Set the native appearance too, so the pickers and their menus match the SwiftUI sheet.
+        switch appearance {
+        case "Dark": NSApp.appearance = NSAppearance(named: .darkAqua)
+        case "Light": NSApp.appearance = NSAppearance(named: .aqua)
+        default: NSApp.appearance = nil
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -288,10 +348,10 @@ struct BatteryViewer: App {
             .defaultSize(width: 580, height: 430)
             .commands {
                 CommandGroup(after: .appInfo) {
-                    Button("Settings…") { monitor.settingsOpen = true }.keyboardShortcut(",")
+                    Button("Settings…") { monitor.openSettings() }.keyboardShortcut(",")
                 }
                 CommandGroup(after: .toolbar) {
-                    Button("Battery Percentage Size…") { monitor.settingsOpen = true }
+                    Button("Battery Percentage Size…") { monitor.openSettings(focusPercentageSize: true) }
                 }
                 CommandMenu("Battery") {
                     Button("Speak battery") { monitor.announce() }.keyboardShortcut("s")

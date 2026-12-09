@@ -13,7 +13,7 @@
       <Directory Id="LocalAppDataFolder">
         <Directory Id="LocalPrograms" Name="Programs">
           <Directory Id="InstallFolder" Name="Battery Percent Viewer">
-            <Component Id="Viewer" Guid="2A9D0817-1D27-47C8-A24D-DFB05487030D">
+            <Component Id="Viewer" Guid="$(var.ViewerComponentGuid)">
               <File Id="ViewerExe" Source="$(var.AppPath)" />
               <Shortcut Id="StartShortcut" Directory="ProgramMenuFolder" Name="Battery % Viewer"
                         Target="[#ViewerExe]" WorkingDirectory="InstallFolder" Icon="BatteryViewer.exe" />

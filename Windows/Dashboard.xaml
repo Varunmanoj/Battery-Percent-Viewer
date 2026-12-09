@@ -15,8 +15,9 @@
   </Menu>
  <Grid Margin="20">
   <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <Border Padding="24,20" CornerRadius="18" Background="{DynamicResource PanelBrush}"
-   BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1">
+  <Border x:Name="BatteryCard" Padding="24,20" CornerRadius="18" Background="{DynamicResource BatteryPanelBrush}"
+   TextElement.Foreground="{DynamicResource BatteryInkBrush}"
+   BorderBrush="{DynamicResource BatteryEdgeBrush}" BorderThickness="1">
    <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <TextBlock Text="Battery level" FontWeight="SemiBold" FontSize="24"/>

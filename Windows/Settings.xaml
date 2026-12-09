@@ -1,45 +1,127 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Settings" Width="495" Height="640"
- MinWidth="330" MinHeight="275" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Settings" Width="690" Height="420"
+ MinWidth="425" MinHeight="275" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
  FontFamily="Segoe UI" FontSize="16" UseLayoutRounding="True"
  Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource InkBrush}">
+ <Window.Resources>
+  <Style TargetType="TabItem">
+   <!-- The tab owns its pane in the logical tree. Keep the pane on normal ink,
+        and apply selected text colors only inside the header template. -->
+   <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="TabItem">
+     <Border x:Name="TabRow" Margin="0,0,4,4" Padding="9,6" MinHeight="36"
+             Background="{DynamicResource PanelBrush}" BorderBrush="Transparent" BorderThickness="2" CornerRadius="6">
+      <ContentPresenter x:Name="TabLabel" ContentSource="Header" VerticalAlignment="Center"
+                        TextElement.Foreground="{DynamicResource InkBrush}"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+       <Setter TargetName="TabRow" Property="BorderBrush" Value="{DynamicResource InkBrush}"/>
+      </Trigger>
+      <Trigger Property="IsSelected" Value="True">
+       <Setter TargetName="TabRow" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+       <Setter TargetName="TabLabel" Property="TextElement.Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+       <Setter TargetName="TabLabel" Property="TextElement.FontWeight" Value="SemiBold"/>
+      </Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True">
+       <Setter TargetName="TabRow" Property="BorderBrush" Value="{DynamicResource FocusBrush}"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="SettingsPaneScroll" TargetType="ScrollViewer">
+   <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+   <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+   <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+   <Setter Property="Focusable" Value="False"/>
+  </Style>
+ </Window.Resources>
  <DockPanel Margin="24,16">
   <TextBlock DockPanel.Dock="Top" Text="Settings" FontSize="28" FontWeight="Bold" Margin="0,0,0,8"/>
-  <Button DockPanel.Dock="Bottom" x:Name="Done" Content="_Done" IsCancel="True" HorizontalAlignment="Right" Margin="0,14,0,0"/>
-  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-   <StackPanel Margin="0,0,8,0">
-    <TextBlock Text="Display" FontSize="19" FontWeight="SemiBold"/>
-    <DockPanel Margin="0,6,0,3">
-     <TextBlock x:Name="SizeValue" DockPanel.Dock="Right" VerticalAlignment="Center"/>
-     <Label x:Name="SizeLabel" Content="Battery percentage si_ze" Target="{Binding ElementName=SizeSlider}" Padding="0" Foreground="{DynamicResource InkBrush}"/>
-    </DockPanel>
-    <Slider x:Name="SizeSlider" MinHeight="24" VerticalContentAlignment="Center"
-     SmallChange="1" LargeChange="10" TickFrequency="1" IsSnapToTickEnabled="True"
-     AutomationProperties.LabeledBy="{Binding ElementName=SizeLabel}"/>
-    <Label x:Name="ThemeLabel" Content="_Appearance" Target="{Binding ElementName=ThemePicker}" Padding="0,6,0,3" Foreground="{DynamicResource InkBrush}"/>
-    <ComboBox x:Name="ThemePicker" AutomationProperties.LabeledBy="{Binding ElementName=ThemeLabel}"/>
-    <TextBlock Text="Speech" FontSize="19" FontWeight="SemiBold" Margin="0,14,0,0"/>
-    <Label x:Name="VoiceLabel" Content="Speech _voice" Target="{Binding ElementName=Voices}" Padding="0,6,0,3" Foreground="{DynamicResource InkBrush}"/>
-    <ComboBox x:Name="Voices" AutomationProperties.LabeledBy="{Binding ElementName=VoiceLabel}"/>
-    <Button x:Name="Preview" Content="_Preview voice" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-    <TextBlock Text="Automatic announcements" FontSize="19" FontWeight="SemiBold" Margin="0,14,0,4"/>
-    <CheckBox x:Name="Power" Foreground="{DynamicResource InkBrush}" Margin="0,4" VerticalContentAlignment="Center"><TextBlock TextWrapping="Wrap" Text="When power is connected or disconnected"/></CheckBox>
-    <CheckBox x:Name="Low" Content="Announce _low battery" Foreground="{DynamicResource InkBrush}" Margin="0,4" VerticalContentAlignment="Center"/>
-    <DockPanel Margin="0,6,0,3">
-     <TextBlock x:Name="LowThresholdValue" DockPanel.Dock="Right" VerticalAlignment="Center"/>
-     <Label x:Name="LowThresholdLabel" Content="Low battery _threshold" Target="{Binding ElementName=LowThreshold}" Padding="0" Foreground="{DynamicResource InkBrush}"/>
-    </DockPanel>
-    <Slider x:Name="LowThreshold" MinHeight="24" SmallChange="1" LargeChange="5"
-     TickFrequency="1" IsSnapToTickEnabled="True" IsEnabled="{Binding IsChecked, ElementName=Low}"
-     AutomationProperties.LabeledBy="{Binding ElementName=LowThresholdLabel}"/>
-    <TextBlock Text="Background" FontSize="19" FontWeight="SemiBold" Margin="0,14,0,4"/>
-    <CheckBox x:Name="RunInBackground" Foreground="{DynamicResource InkBrush}" Margin="0,4" VerticalContentAlignment="Center">
-     <TextBlock TextWrapping="Wrap" Text="Keep running when the window closes"/>
-    </CheckBox>
-    <TextBlock TextWrapping="Wrap" Text="Use the Battery % Viewer notification area icon to reopen or quit."/>
-    <TextBlock x:Name="About" Text="About" FontSize="19" FontWeight="SemiBold" Margin="0,14,0,4"/>
-    <TextBlock x:Name="Version" TextWrapping="Wrap"/>
-   </StackPanel>
-  </ScrollViewer>
+  <Button DockPanel.Dock="Bottom" x:Name="Done" Content="_Done" IsCancel="True" TabIndex="100" HorizontalAlignment="Right" Margin="0,14,0,0"/>
+  <TabControl x:Name="Sections" TabStripPlacement="Left" IsTabStop="False"
+              AutomationProperties.Name="Settings sections" KeyboardNavigation.TabNavigation="Local">
+   <TabControl.Template>
+    <ControlTemplate TargetType="TabControl">
+     <Grid>
+      <Grid.ColumnDefinitions>
+       <ColumnDefinition Width="Auto" MaxWidth="172"/>
+       <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <Border BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="0,0,1,0" Padding="0,0,8,0">
+       <ScrollViewer Style="{StaticResource SettingsPaneScroll}" KeyboardNavigation.TabNavigation="Once"
+                     KeyboardNavigation.DirectionalNavigation="Cycle">
+        <TabPanel IsItemsHost="True"/>
+       </ScrollViewer>
+      </Border>
+      <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" Grid.Column="1" Margin="17,0,0,0"
+                        TextElement.Foreground="{DynamicResource InkBrush}" TextElement.FontWeight="Normal"/>
+     </Grid>
+    </ControlTemplate>
+   </TabControl.Template>
+   <TabItem x:Name="DisplayTab" Header="Display">
+    <ScrollViewer Style="{StaticResource SettingsPaneScroll}">
+     <StackPanel Margin="0,0,8,4">
+      <TextBlock x:Name="DisplayHeading" Text="Display" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+      <DockPanel Margin="0,6,0,3">
+       <TextBlock x:Name="SizeValue" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+       <Label x:Name="SizeLabel" Content="Battery percentage si_ze" Target="{Binding ElementName=SizeSlider}" Padding="0" Foreground="{DynamicResource InkBrush}"/>
+      </DockPanel>
+      <Slider x:Name="SizeSlider" MinHeight="24" VerticalContentAlignment="Center"
+       SmallChange="1" LargeChange="10" TickFrequency="1" IsSnapToTickEnabled="True"
+       AutomationProperties.LabeledBy="{Binding ElementName=SizeLabel}"/>
+      <Label x:Name="ThemeLabel" Content="_Appearance" Target="{Binding ElementName=ThemePicker}" Padding="0,6,0,3" Foreground="{DynamicResource InkBrush}"/>
+      <ComboBox x:Name="ThemePicker" AutomationProperties.LabeledBy="{Binding ElementName=ThemeLabel}"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+   <TabItem x:Name="SpeechTab" Header="Speech">
+    <ScrollViewer Style="{StaticResource SettingsPaneScroll}">
+     <StackPanel Margin="0,0,8,4">
+      <TextBlock x:Name="SpeechHeading" Text="Speech" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+      <Label x:Name="VoiceLabel" Content="Speech _voice" Target="{Binding ElementName=Voices}" Padding="0,6,0,3" Foreground="{DynamicResource InkBrush}"/>
+      <ComboBox x:Name="Voices" AutomationProperties.LabeledBy="{Binding ElementName=VoiceLabel}"/>
+      <Button x:Name="Preview" Content="_Preview voice" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+   <TabItem x:Name="AnnouncementsTab" Header="Announcements">
+    <ScrollViewer Style="{StaticResource SettingsPaneScroll}">
+     <StackPanel Margin="0,0,8,4">
+      <TextBlock x:Name="AnnouncementsHeading" Text="Automatic announcements" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+      <CheckBox x:Name="Power" Foreground="{DynamicResource InkBrush}" Margin="0,4" VerticalContentAlignment="Center"><TextBlock TextWrapping="Wrap" Text="When power is connected or disconnected"/></CheckBox>
+      <CheckBox x:Name="Low" Content="Announce _low battery" Foreground="{DynamicResource InkBrush}" Margin="0,4" VerticalContentAlignment="Center"/>
+      <DockPanel Margin="0,6,0,3">
+       <TextBlock x:Name="LowThresholdValue" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+       <Label x:Name="LowThresholdLabel" Content="Low battery _threshold" Target="{Binding ElementName=LowThreshold}" Padding="0" Foreground="{DynamicResource InkBrush}"/>
+      </DockPanel>
+      <Slider x:Name="LowThreshold" MinHeight="24" SmallChange="1" LargeChange="5"
+       TickFrequency="1" IsSnapToTickEnabled="True" IsEnabled="{Binding IsChecked, ElementName=Low}"
+       AutomationProperties.LabeledBy="{Binding ElementName=LowThresholdLabel}"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+   <TabItem x:Name="BackgroundTab" Header="Background">
+    <ScrollViewer Style="{StaticResource SettingsPaneScroll}">
+     <StackPanel Margin="0,0,8,4">
+      <TextBlock x:Name="BackgroundHeading" Text="Background" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+      <CheckBox x:Name="RunInBackground" Foreground="{DynamicResource InkBrush}" Margin="0,4" VerticalContentAlignment="Center">
+       <TextBlock TextWrapping="Wrap" Text="Keep running when the window closes"/>
+      </CheckBox>
+      <TextBlock TextWrapping="Wrap" Text="Use the Battery % Viewer notification area icon to reopen or quit."/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+   <TabItem x:Name="AboutTab" Header="About">
+    <ScrollViewer Style="{StaticResource SettingsPaneScroll}">
+     <StackPanel Margin="0,0,8,4">
+      <TextBlock x:Name="About" Text="About" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+      <TextBlock x:Name="Version" TextWrapping="Wrap"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+  </TabControl>
  </DockPanel>
 </Window>

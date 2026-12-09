@@ -1,0 +1,7 @@
+{
+  "profiles": {
+    "Battery Percent Viewer (Package)": {
+      "commandName": "MsixPackage"
+    }
+  }
+}

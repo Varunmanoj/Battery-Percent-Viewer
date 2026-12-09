@@ -2,13 +2,19 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
+Add-Type -AssemblyName System.Windows.Forms
 Add-Type -Name WindowVisibility -Namespace BatteryViewerTests -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("user32.dll")]
 public static extern bool IsWindowVisible(System.IntPtr handle);
 '@
 $exe = Join-Path $env:LOCALAPPDATA 'Programs\Battery Percent Viewer\BatteryViewer.exe'
-$process = Get-Process BatteryViewer | Where-Object Path -eq $exe | Select-Object -First 1
-if (!$process -or !$process.MainWindowHandle) { throw 'Installed application window is missing.' }
+$process = $null
+for ($i = 0; $i -lt 40 -and !$process; $i++) {
+    $process = Get-Process BatteryViewer -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -eq $exe -and $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
+    if (!$process) { Start-Sleep -Milliseconds 150 }
+}
+if (!$process) { throw 'Installed application window is missing.' }
 $window = [System.Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
 function Find-Control($parent, $id) {
     $condition = New-Object System.Windows.Automation.PropertyCondition(
@@ -17,6 +23,23 @@ function Find-Control($parent, $id) {
 }
 function Invoke-Button($button) {
     $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+function Select-Pane($dialog, $name) {
+    $tab = Find-Control $dialog ($name + 'Tab')
+    if (!$tab -or $tab.Current.Name -ne $name) { throw "Missing accessible Settings tab: $name." }
+    $selection = $tab.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
+    $selection.Select()
+    Start-Sleep -Milliseconds 180
+    if (!$selection.Current.IsSelected) { throw "$name did not become selected." }
+}
+function Assert-Controls($parent, $ids) {
+    foreach ($id in $ids) {
+        $control = Find-Control $parent $id
+        if (!$control -or !$control.Current.Name -or $control.Current.IsOffscreen) {
+            throw "Missing visible, named control: $id."
+        }
+        Write-Output ("{0} = {1}" -f $id, $control.Current.Name)
+    }
 }
 function Find-Settings($parent) {
     $condition = New-Object System.Windows.Automation.PropertyCondition(
@@ -43,11 +66,7 @@ $view.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Patte
 Start-Sleep -Milliseconds 200
 Invoke-Button (Find-Control $view 'AdjustSize')
 $dialog = Find-Settings $window
-foreach ($id in 'SizeSlider','ThemePicker','Voices','Preview','Power','Low','LowThreshold','RunInBackground','About','Version','Done') {
-    $control = Find-Control $dialog $id
-    if (!$control.Current.Name) { throw "Missing accessible name for $id." }
-    Write-Output ("{0} = {1}" -f $id, $control.Current.Name)
-}
+Assert-Controls $dialog @('DisplayTab','SpeechTab','AnnouncementsTab','BackgroundTab','AboutTab','DisplayHeading','SizeSlider','ThemePicker','Done')
 $size = Find-Control $dialog 'SizeSlider'
 $range = $size.GetCurrentPattern([System.Windows.Automation.RangeValuePattern]::Pattern)
 if (!$size.Current.HasKeyboardFocus -or $range.Current.SmallChange -ne 1 -or $range.Current.IsReadOnly) {
@@ -65,6 +84,18 @@ try {
     $range.SetValue($oldSize)
 }
 Write-Output 'View opened the focused battery size slider, and UI Automation adjusted its value.'
+$displayTab = Find-Control $dialog 'DisplayTab'
+$displayTab.SetFocus()
+[System.Windows.Forms.SendKeys]::SendWait('{DOWN}')
+Start-Sleep -Milliseconds 200
+if (!(Find-Control $dialog 'SpeechTab').GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) {
+    throw 'Down Arrow on the Settings sidebar did not select Speech.'
+}
+Assert-Controls $dialog @('SpeechHeading','Voices','Preview')
+$hiddenSize = Find-Control $dialog 'SizeSlider'
+if ($hiddenSize -and !$hiddenSize.Current.IsOffscreen) { throw 'Inactive Display pane leaked into the Speech pane.' }
+Select-Pane $dialog 'Announcements'
+Assert-Controls $dialog @('AnnouncementsHeading','Power','Low','LowThreshold')
 $lowToggle = (Find-Control $dialog 'Low').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
 $thresholdControl = Find-Control $dialog 'LowThreshold'
 $threshold = $thresholdControl.GetCurrentPattern([System.Windows.Automation.RangeValuePattern]::Pattern)
@@ -89,14 +120,34 @@ try {
     if ($startedOff) { $lowToggle.Toggle() }
 }
 Write-Output 'Low battery threshold was adjustable and saved.'
+Select-Pane $dialog 'About'
+Assert-Controls $dialog @('About','Version')
 $expectedVersion = [Reflection.AssemblyName]::GetAssemblyName($exe).Version.ToString(2)
 if ((Find-Control $dialog 'Version').Current.Name -notlike "*$expectedVersion") { throw 'Incorrect version in About.' }
+Write-Output "Settings About shows $expectedVersion."
 $repeat = Start-Process -FilePath $exe -PassThru
 if (!$repeat.WaitForExit(5000)) { throw 'A second copy remained running.' }
 if (@(Get-Process BatteryViewer | Where-Object Path -eq $exe).Count -ne 1 -or !$dialog.Current.IsEnabled) {
     throw 'Repeated launch did not preserve the existing viewer and its settings.'
 }
 Write-Output 'Repeated launch kept the original window and Settings dialog.'
+Select-Pane $dialog 'Display'
+$appearance = Find-Control $dialog 'ThemePicker'
+$appearance.SetFocus()
+[System.Windows.Forms.SendKeys]::SendWait('%{DOWN}')
+Start-Sleep -Milliseconds 200
+$appearanceExpand = $appearance.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+if ($appearanceExpand.Current.ExpandCollapseState -ne 'Expanded') { throw 'Alt+Down did not open Appearance.' }
+$appearanceItems = $appearance.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+    (New-Object System.Windows.Automation.PropertyCondition(
+        [System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)))
+if (($appearanceItems | ForEach-Object { $_.Current.Name }) -notcontains 'Dark') { throw 'Dark was not exposed in Appearance.' }
+[System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+Start-Sleep -Milliseconds 200
+if ($appearanceExpand.Current.ExpandCollapseState -ne 'Collapsed' -or !$dialog.Current.IsEnabled) {
+    throw 'Escape should collapse the open Appearance dropdown without dismissing Settings.'
+}
+Select-Pane $dialog 'Speech'
 $voices = Find-Control $dialog 'Voices'
 $expand = $voices.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
 $expand.Expand()
@@ -104,6 +155,9 @@ Start-Sleep -Milliseconds 250
 $voiceItems = $voices.FindAll([System.Windows.Automation.TreeScope]::Descendants,
     (New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)))
+if (($voiceItems | ForEach-Object { $_.Current.Name }) -notcontains 'System default') {
+    throw 'System default was not exposed in the Speech voice dropdown.'
+}
 Write-Output ("Voice choices: " + (($voiceItems | ForEach-Object { $_.Current.Name }) -join ', '))
 $expand.Collapse()
 Invoke-Button (Find-Control $dialog 'Preview')
@@ -143,6 +197,8 @@ $mainHandle = $process.MainWindowHandle
 try {
     Invoke-Button $settings
     $dialog = Find-Settings $window
+    Select-Pane $dialog 'Background'
+    Assert-Controls $dialog @('BackgroundHeading','RunInBackground')
     $background = (Find-Control $dialog 'RunInBackground').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
     if (!$wasBackground) { $background.Toggle() }
     if ((Get-ItemPropertyValue $prefs RunInBackground) -ne '1') { throw 'The background setting did not save.' }

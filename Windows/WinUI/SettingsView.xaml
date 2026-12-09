@@ -1,0 +1,186 @@
+<UserControl
+    x:Class="BatteryViewer.WinUI.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="SliderTrackValueFill" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="SliderThumbBackground" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="{ThemeResource ViewerAccentColor}" />
+        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="{ThemeResource ViewerAccentTextColor}" />
+        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="{ThemeResource ViewerAccentTextColor}" />
+        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="{ThemeResource ViewerAccentTextColor}" />
+        <SolidColorBrush x:Key="ListViewItemForegroundSelected" Color="{ThemeResource ViewerAccentTextColor}" />
+        <SolidColorBrush x:Key="ListViewItemForegroundSelectedPointerOver" Color="{ThemeResource ViewerAccentTextColor}" />
+        <SolidColorBrush x:Key="ListViewItemForegroundSelectedPressed" Color="{ThemeResource ViewerAccentTextColor}" />
+        <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
+        <Style x:Key="SectionHeading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
+        </Style>
+        <Style x:Key="SettingCard" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="14,10" />
+        </Style>
+        <Style x:Key="SectionIcon" TargetType="FontIcon">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+        </Style>
+    </UserControl.Resources>
+    <Grid ColumnDefinitions="164,*" ColumnSpacing="20" RowDefinitions="*,Auto" RowSpacing="12">
+        <Border Style="{StaticResource SettingCard}" Padding="4">
+            <ListView x:Name="Sections" SelectionMode="Single" SelectionChanged="SectionChanged"
+                      ScrollViewer.HorizontalScrollMode="Disabled"
+                      AutomationProperties.Name="Settings sections"
+                      AutomationProperties.AutomationId="SettingsSections">
+                <ListViewItem AutomationProperties.Name="Display" AutomationProperties.AutomationId="DisplayTab">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE8E9;" Style="{StaticResource SectionIcon}" />
+                        <TextBlock Text="Display" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                    </StackPanel>
+                </ListViewItem>
+                <ListViewItem AutomationProperties.Name="Speech" AutomationProperties.AutomationId="SpeechTab">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE767;" Style="{StaticResource SectionIcon}" />
+                        <TextBlock Text="Speech" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                    </StackPanel>
+                </ListViewItem>
+                <ListViewItem AutomationProperties.Name="Announcements" AutomationProperties.AutomationId="AnnouncementsTab">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xEA8F;" Style="{StaticResource SectionIcon}" />
+                        <TextBlock Text="Announcements" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                    </StackPanel>
+                </ListViewItem>
+                <ListViewItem AutomationProperties.Name="Background" AutomationProperties.AutomationId="BackgroundTab">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xF19F;" Style="{StaticResource SectionIcon}" />
+                        <TextBlock Text="Background" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                    </StackPanel>
+                </ListViewItem>
+                <ListViewItem AutomationProperties.Name="About" AutomationProperties.AutomationId="AboutTab">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE946;" Style="{StaticResource SectionIcon}" />
+                        <TextBlock Text="About" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                    </StackPanel>
+                </ListViewItem>
+            </ListView>
+        </Border>
+        <ScrollViewer Grid.Column="1" x:Name="DetailsScroll"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid Padding="0,0,4,4">
+                <StackPanel x:Name="DisplayPane" Spacing="10">
+                    <TextBlock Text="Display" Style="{StaticResource SectionHeading}" />
+                    <Border Style="{StaticResource SettingCard}">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                            <TextBlock Text="Battery percentage size" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock x:Name="SizeValue" Grid.Column="1" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       AutomationProperties.AccessibilityView="Raw" />
+                            <Slider x:Name="SizeSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="48" Maximum="180"
+                                    StepFrequency="1" ValueChanged="PercentageSizeChanged"
+                                    AutomationProperties.AutomationId="SizeSlider"
+                                    AutomationProperties.Name="Battery percentage size" />
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource SettingCard}">
+                        <Grid ColumnDefinitions="*,1.45*" ColumnSpacing="10">
+                            <TextBlock Text="Appearance" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       AutomationProperties.AccessibilityView="Raw" />
+                            <ComboBox x:Name="ThemePicker" Grid.Column="1" HorizontalAlignment="Stretch" MinWidth="0"
+                                      SelectionChanged="ThemeChanged" AutomationProperties.AutomationId="ThemePicker"
+                                      AutomationProperties.Name="Appearance">
+                                <x:String>System</x:String>
+                                <x:String>Light</x:String>
+                                <x:String>Dark</x:String>
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+                <StackPanel x:Name="SpeechPane" Spacing="10" Visibility="Collapsed">
+                    <TextBlock Text="Speech" Style="{StaticResource SectionHeading}" />
+                    <Border Style="{StaticResource SettingCard}">
+                        <StackPanel Spacing="12">
+                            <ComboBox x:Name="VoicePicker" Header="Speech voice" HorizontalAlignment="Stretch"
+                                      SelectionChanged="VoiceChanged" AutomationProperties.AutomationId="VoicePicker"
+                                      AutomationProperties.Name="Speech voice" />
+                            <Button Content="Preview voice" Click="PreviewClicked"
+                                    AutomationProperties.AutomationId="PreviewVoice" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel x:Name="AnnouncementsPane" Spacing="10" Visibility="Collapsed">
+                    <TextBlock Text="Announcements" Style="{StaticResource SectionHeading}" />
+                    <Border Style="{StaticResource SettingCard}" Padding="14,5">
+                        <StackPanel Spacing="3">
+                            <CheckBox x:Name="AnnouncePower" Checked="AnnouncementsChanged" Unchecked="AnnouncementsChanged"
+                                      AutomationProperties.AutomationId="AnnouncePower">
+                                <TextBlock Text="When power is connected or disconnected" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <CheckBox x:Name="AnnounceLow" Content="Announce low battery" Checked="AnnouncementsChanged"
+                                      Unchecked="AnnouncementsChanged" AutomationProperties.AutomationId="AnnounceLow" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SettingCard}">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                            <TextBlock Text="Low battery threshold" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock x:Name="ThresholdValue" Grid.Column="1" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       AutomationProperties.AccessibilityView="Raw" />
+                            <Slider x:Name="ThresholdSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="1" Maximum="100"
+                                    StepFrequency="1" ValueChanged="ThresholdChanged"
+                                    AutomationProperties.AutomationId="LowThreshold"
+                                    AutomationProperties.Name="Low battery threshold" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+                <StackPanel x:Name="BackgroundPane" Spacing="10" Visibility="Collapsed">
+                    <TextBlock Text="Background" Style="{StaticResource SectionHeading}" />
+                    <Border Style="{StaticResource SettingCard}">
+                        <StackPanel Spacing="8">
+                            <CheckBox x:Name="BackgroundCheckBox" Checked="BackgroundChanged" Unchecked="BackgroundChanged"
+                                      AutomationProperties.AutomationId="RunInBackground">
+                                <TextBlock Text="Keep running when the window closes" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock Text="Use the notification area icon to reopen Battery % Viewer, hear a reading, or quit."
+                                       TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Name="BackgroundStatus" TextWrapping="Wrap" Visibility="Collapsed"
+                                       AutomationProperties.LiveSetting="Polite" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel x:Name="AboutPane" Spacing="10" Visibility="Collapsed">
+                    <TextBlock Text="About" Style="{StaticResource SectionHeading}" />
+                    <Border Style="{StaticResource SettingCard}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Image Source="ms-appx:///Assets/Square150x150Logo.png" Width="40" Height="40"
+                                   AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock x:Name="VersionText" Grid.Column="1" TextWrapping="Wrap" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" AutomationProperties.AutomationId="AboutVersion" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+        <Button Grid.Row="1" Grid.ColumnSpan="2" Content="Done" HorizontalAlignment="Right"
+                MinWidth="96" MinHeight="32" Click="DismissClicked"
+                AutomationProperties.AutomationId="SettingsDone" />
+    </Grid>
+</UserControl>

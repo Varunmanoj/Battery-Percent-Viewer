@@ -18,7 +18,7 @@ using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Battery % Viewer")]
 [assembly: AssemblyProduct("Battery % Viewer")]
-[assembly: AssemblyVersion("11.0.0.0")]
+[assembly: AssemblyVersion("12.4.0.0")]
 
 internal sealed class Viewer
 {
@@ -180,7 +180,7 @@ internal sealed class Viewer
         var settings = (Button)window.FindName("Settings");
         speak.Click += (s, e) => Say(false);
         settings.Click += (s, e) => OpenSettings();
-        ((MenuItem)window.FindName("AdjustSize")).Click += (s, e) => OpenSettings();
+        ((MenuItem)window.FindName("AdjustSize")).Click += (s, e) => OpenSettings(focusSize: true);
         ((MenuItem)window.FindName("Quit")).Click += (s, e) => Quit();
         speak.ToolTip = "Speak battery level and power status (Ctrl+S)";
         settings.ToolTip = "Display and speech settings (Ctrl+,)";
@@ -226,14 +226,19 @@ internal sealed class Viewer
         bool high = SystemParameters.HighContrast;
         bool dark = theme == "Dark" || (theme == "System" && Equals(Registry.GetValue(
             @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1), 0));
-        Palette("CanvasBrush", dark ? "#17221E" : "#FAFBF8", high, SystemColors.WindowBrush);
-        Palette("PanelBrush", dark ? "#172D24" : "#E6F2E6", high, SystemColors.WindowBrush);
-        Palette("InkBrush", dark ? "#C1F4CF" : "#103D2B", high, SystemColors.WindowTextBrush);
-        Palette("EdgeBrush", dark ? "#668779" : "#768C7C", high, SystemColors.WindowTextBrush);
-        Palette("TrackBrush", dark ? "#40564B" : "#BDCFBF", high, SystemColors.GrayTextBrush);
+        var ink = dark ? "#F5F5F5" : "#1A1A1A";
+        Palette("CanvasBrush", dark ? "#202020" : "#F9F9F9", high, SystemColors.WindowBrush);
+        Palette("PanelBrush", dark ? "#2B2B2B" : "#EEEEEE", high, SystemColors.WindowBrush);
+        Palette("InkBrush", ink, high, SystemColors.WindowTextBrush);
+        Palette("EdgeBrush", dark ? "#858585" : "#777777", high, SystemColors.WindowTextBrush);
+        Palette("MutedBrush", dark ? "#9C9C9C" : "#666666", high, SystemColors.GrayTextBrush);
         Palette("PrimaryBrush", dark ? "#C1F4CF" : "#184C36", high, SystemColors.HighlightBrush);
         Palette("PrimaryTextBrush", dark ? "#103D2B" : "#FFFFFF", high, SystemColors.HighlightTextBrush);
-        Palette("FocusBrush", dark ? "#FFBE48" : "#9A4A00", high, SystemColors.HotTrackBrush);
+        Palette("FocusBrush", ink, high, SystemColors.WindowTextBrush);
+        Palette("BatteryPanelBrush", dark ? "#172D24" : "#E6F2E6", high, SystemColors.WindowBrush);
+        Palette("BatteryInkBrush", dark ? "#C1F4CF" : "#103D2B", high, SystemColors.WindowTextBrush);
+        Palette("BatteryEdgeBrush", dark ? "#668779" : "#768C7C", high, SystemColors.WindowTextBrush);
+        Palette("BatteryTrackBrush", dark ? "#40564B" : "#BDCFBF", high, SystemColors.GrayTextBrush);
     }
 
     private static void Palette(string name, string hex, bool high, Brush system)
@@ -253,7 +258,7 @@ internal sealed class Viewer
             AutomationProperties.SetName(level, next.Percent.HasValue ? "Battery level, " + next.Percent + " percent" : "Battery level unavailable");
             status.Text = next.Status;
             for (int i = 0; i < gauge.Children.Count; i++)
-                ((Border)gauge.Children[i]).SetResourceReference(Border.BackgroundProperty, i * 5 < next.Percent ? "InkBrush" : "TrackBrush");
+                ((Border)gauge.Children[i]).SetResourceReference(Border.BackgroundProperty, i * 5 < next.Percent ? "BatteryInkBrush" : "BatteryTrackBrush");
         }
         reading = next;
         if (announce) speech.Say(next.Summary, voice);
@@ -303,14 +308,17 @@ internal sealed class Viewer
         box.Unchecked += (s, e) => change(false);
     }
 
-    private void OpenSettings()
+    private void OpenSettings(bool focusSize = false)
     {
         var dialog = Load<Window>("Settings");
         dialog.Owner = window;
         var version = Assembly.GetExecutingAssembly().GetName().Version.ToString(2);
         ((TextBlock)dialog.FindName("Version")).Text = "Battery % Viewer, version " + version;
-        dialog.MaxHeight = SystemParameters.WorkArea.Height;
-        dialog.MaxWidth = SystemParameters.WorkArea.Width;
+        var workArea = SystemParameters.WorkArea;
+        dialog.MinHeight = Math.Min(dialog.MinHeight, workArea.Height);
+        dialog.MinWidth = Math.Min(dialog.MinWidth, workArea.Width);
+        dialog.MaxHeight = workArea.Height;
+        dialog.MaxWidth = workArea.Width;
         var sizeSlider = (Slider)dialog.FindName("SizeSlider");
         var sizeValue = (TextBlock)dialog.FindName("SizeValue");
         sizeSlider.Minimum = MinPercentageSize;
@@ -357,7 +365,10 @@ internal sealed class Viewer
             Save("RunInBackground", value ? "1" : "0");
             UpdateTrayIcon();
         });
-        dialog.Loaded += (s, e) => sizeSlider.Focus();
+        dialog.Loaded += (s, e) => {
+            if (focusSize) sizeSlider.Focus();
+            else ((TabItem)dialog.FindName("DisplayTab")).Focus();
+        };
         dialog.ShowDialog();
         ((Button)window.FindName("Settings")).Focus();
     }

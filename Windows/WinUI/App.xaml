@@ -1,0 +1,39 @@
+<Application
+    x:Class="BatteryViewer.WinUI.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <muxc:XamlControlsResources />
+            </ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="BatterySurfaceBrush" Color="#E6F2E6" />
+                    <SolidColorBrush x:Key="BatteryTextBrush" Color="#103D2B" />
+                    <Color x:Key="ViewerAccentColor">#184C36</Color>
+                    <Color x:Key="ViewerAccentTextColor">#FFFFFF</Color>
+                    <SolidColorBrush x:Key="ViewerAccentBrush" Color="{ThemeResource ViewerAccentColor}" />
+                    <SolidColorBrush x:Key="ViewerAccentTextBrush" Color="{ThemeResource ViewerAccentTextColor}" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="BatterySurfaceBrush" Color="#172D24" />
+                    <SolidColorBrush x:Key="BatteryTextBrush" Color="#C1F4CF" />
+                    <Color x:Key="ViewerAccentColor">#C1F4CF</Color>
+                    <Color x:Key="ViewerAccentTextColor">#103D2B</Color>
+                    <SolidColorBrush x:Key="ViewerAccentBrush" Color="{ThemeResource ViewerAccentColor}" />
+                    <SolidColorBrush x:Key="ViewerAccentTextBrush" Color="{ThemeResource ViewerAccentTextColor}" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="BatterySurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="BatteryTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <StaticResource x:Key="ViewerAccentColor" ResourceKey="SystemColorHighlightColor" />
+                    <StaticResource x:Key="ViewerAccentTextColor" ResourceKey="SystemColorHighlightTextColor" />
+                    <SolidColorBrush x:Key="ViewerAccentBrush" Color="{ThemeResource ViewerAccentColor}" />
+                    <SolidColorBrush x:Key="ViewerAccentTextBrush" Color="{ThemeResource ViewerAccentTextColor}" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
